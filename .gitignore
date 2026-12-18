@@ -1,0 +1,6 @@
+*.o
+/spellcheck
+/test_spell_checker
+/test_sanitize
+*.dSYM/
+.DS_Store

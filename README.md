@@ -1,65 +1,67 @@
-# Simple Spell Checker and Word Suggestion Program
+# Spell Checker
 
-This program implements a simple spell checker and word suggestion program using hashing. It reads a dictionary of words from a text file and provides the following functionalities:
+[![CI](https://github.com/gadatiaamaan/Dictionary-Spelling-Checker/actions/workflows/ci.yml/badge.svg)](https://github.com/gadatiaamaan/Dictionary-Spelling-Checker/actions/workflows/ci.yml)
 
-1. **Case 1**: Checks if a word exists in the dictionary and suggests words starting with the same first two letters.
-2. **Case 2**: If the input word does not exist in the dictionary due to a user misspelling, it suggests a recommended word from the dictionary based on the correct first letter.
-3. **Case 3**: If the input word does not resemble any existing word in the dictionary, it returns "false".
+A C++17 spell checker that finds mistakes in words, sentences, and whole files, and suggests corrections. It uses a hash table written from scratch, and has no dependencies.
+
+**The short version:** the [Overview](docs/OVERVIEW.md) covers what it does and how it's built, in two minutes.
+
+```
+> I recieve mail tommorow
+recieve -> receive, relieve, received, receives, retrieve
+tommorow -> tomorrow, tommyrot
+```
+
+## Run it
+
+You need `make` and a C++17 compiler.
+
+```sh
+make run        # build and start the spell checker
+make test       # run the tests
+make sanitize   # run the tests with memory and undefined behavior checks
+make leakcheck  # run the tests under Valgrind (Linux)
+```
+
+### Check files
+
+```sh
+make
+./spellcheck essay.txt notes.txt
+```
+
+Each mistake is shown with its file, line, and column, such as `essay.txt:3:14: recieve -> receive`. The exit code is 0 if there are no mistakes, 1 if there are, and 2 if a file can't be read, so it can be used in scripts.
+
+## How it works
+
+1. **Find the words.** Web addresses, code, numbers, and acronyms are skipped.
+2. **Look each one up.** The hash table finds a word in about the same time whatever the size of the dictionary. If the word isn't there, the checker tries it without its ending, so "baked" is accepted because of "bake".
+3. **Suggest corrections.** The checker finds every dictionary word that is at most two changes away. A change is adding, removing, or replacing a letter, or swapping two neighbors. It puts the closest and most common words first.
+
+## How well it works
+
+On 95 common misspellings, the first suggestion was right for 85, and the right word was in the top five for all 95. I used the same list while improving the checker, so expect somewhat lower results on other mistakes.
+
+Suggestions take about 20 milliseconds per misspelled word on my computer.
+
+## The dictionary
+
+`Dictionary.txt` has about 240,000 words, with the most common first. Most come from Webster's Second International Dictionary (1934), which is in the public domain. I added modern words and contractions, and ordered the common words by how often they appear in software documentation.
+
+Add a word by putting it on its own line. Names need a capital letter.
+
+## Limits
+
+- It checks spelling, not grammar or meaning. It won't notice "there" used for "their".
+- It accepts some rare words that are more likely to be typos.
+- It only knows English.
 
 ## Files
 
-- `main.cpp`: Contains the main code for the spell checker and word suggestion program.
-- `Dictionary.txt`: A text file containing a list of words in the dictionary.
-- `TimeInterval.h`: Header file for measuring execution time.
-
-## How to Use
-
-1. Compile the program using a C++ compiler.
-2. Run the compiled executable.
-3. Enter a word for spell checking when prompted.
-4. The program will display whether the word is found in the dictionary and suggest similar words if applicable.
-5. Execution time in microseconds will be displayed at the end of suggestions.
-
-## Example
-
-```
-$ Please enter a word for spell checking:
-$ hi
-$ True
-$ hic
-$ him
-$ hip
-$ his
-$ hit
-$ 500 micro-sec.
-```
-
-## Dictionary
-
-The dictionary used in this program contains a list of common words.
-
-### Technologies Used
-
-- **C++**: The primary programming language used for implementing the spell checker and word suggestion program. C++ offers features such as file I/O, string manipulation, and data structures, making it suitable for this project.
-- **GNU Make**: Utilized for building and managing the project. Makefiles simplify the compilation process and help in organizing the project structure.
-- **Data Structures**: Hash tables were used to efficiently store words from the dictionary, allowing for fast retrieval and spell checking.
-- **Algorithms**: The program employs a hashing algorithm to generate hash codes for words, enabling quick lookup and comparison during spell checking and word suggestion.
-- **Input/Output Handling**: Input from the user and reading from the dictionary file were managed using C++ standard input/output streams and file handling techniques.
-
-### Concepts Implemented
-
-- **Hashing**: The program utilizes hashing to map words to their corresponding hash codes, facilitating efficient storage and retrieval in the hash table.
-- **Spell Checking**: By comparing the hash codes of user-input words with those stored in the hash table, the program determines whether a word exists in the dictionary.
-- **Word Suggestion**: In cases where the input word is not found in the dictionary, the program suggests similar words based on the correct first letter of the word.
-- **Execution Time Measurement**: The program includes functionality to measure the execution time of spell checking and word suggestion operations using the `TimeInterval` class and system time functions.
-
-### Future Improvements
-
-- **Improved Word Suggestions**: Enhance the word suggestion algorithm to provide more accurate and relevant suggestions based on similarity metrics such as edit distance.
-- **User Interface**: Develop a graphical user interface (GUI) to improve user interaction and provide a more intuitive experience.
-- **Expanded Dictionary**: Incorporate a larger and more comprehensive dictionary to increase the accuracy of spell checking and word suggestions.
-- **Efficiency Enhancements**: Optimize the program for better performance, potentially by implementing more advanced data structures or algorithms for spell checking and suggestion.
-
-## Note
-
-- The program may suggest words based on the first two letters of the input word.
+| File | Contents |
+| --- | --- |
+| `main.cpp` | Reads words and files, and prints results |
+| `SpellChecker` | Word rules, suggestions, and finding mistakes in text |
+| `WordTable` | The hash table |
+| `Dictionary.txt` | The word list |
+| `tests/test_spell_checker.cpp` | The tests |
